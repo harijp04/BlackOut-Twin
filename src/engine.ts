@@ -22,7 +22,7 @@ export const actions=[
 {id:'alternate',name:'Activate independent heat supply',target:'heat',kind:'alternate',amount:0,cost:4,detail:'Provides independent heating supply for the scenario.'}
 ] as const
 export type ActionId=typeof actions[number]['id']
-export type Input={scenario:Scenario; interventions:ActionId[]; budget:number; backupFactor?:number}
+export type Input={scenario:Scenario; interventions:ActionId[]; budget:number; backupFactor?:number; interventionHour?:number}
 export type NodeState={id:string;status:Status;remaining:number}
 export type Snapshot={hour:number;nodes:NodeState[];affected:number;vulnerable:number;unavailable:number;availability:number;personHours:number;weightedHours:number;backupRemaining:number;affectedGroups:string[]}
 export type Event={hour:number;id:string;name:string;status:Status;reason:string}
@@ -35,17 +35,26 @@ export function validate(value:unknown):Input{
  if(!Number.isInteger(v.budget)||v.budget!<0||v.budget!>12)throw Error('Budget must be 0–12')
  if(!Array.isArray(v.interventions)||v.interventions.length>actions.length||new Set(v.interventions).size!==v.interventions.length||v.interventions.some(x=>!actions.some(a=>a.id===x)))throw Error('Invalid interventions')
  if(v.backupFactor!==undefined&&(!Number.isFinite(v.backupFactor)||v.backupFactor<0.5||v.backupFactor>1.5))throw Error('Backup factor must be 0.5–1.5')
+ if(v.interventionHour!==undefined&&(!Number.isInteger(v.interventionHour)||v.interventionHour<0||v.interventionHour>horizon))throw Error('Intervention hour must be 0–36')
  const cost=actions.filter(a=>v.interventions!.includes(a.id)).reduce((s,a)=>s+a.cost,0)
  if(cost>v.budget!)throw Error('Resource budget exceeded')
- return {scenario:v.scenario as Scenario,budget:v.budget!,interventions:v.interventions,backupFactor:v.backupFactor??1}
+ return {scenario:v.scenario as Scenario,budget:v.budget!,interventions:v.interventions,backupFactor:v.backupFactor??1,interventionHour:v.interventionHour??0}
 }
 export function simulate(raw:Input,model:Asset[]=assets):Result{
  const input=validate(raw), scenario=scenarios[input.scenario], selected=actions.filter(a=>input.interventions.includes(a.id))
- const capacity=new Map(model.map(a=>[a.id,Math.floor(a.backup*(input.backupFactor??1)/scenario.severity)+selected.filter(x=>x.target===a.id&&x.kind==='backup').reduce((s,x)=>s+x.amount,0)]))
+ const capacity=new Map(model.map(a=>[a.id,Math.floor(a.backup*(input.backupFactor??1)/scenario.severity)]))
  const remaining=new Map(capacity), frames:Snapshot[]=[],events:Event[]=[]
  let personHours=0,weightedHours=0; let previous=new Map<string,Status>()
- const restore=Math.max(1,scenario.duration-selected.filter(a=>a.kind==='repair').reduce((s,a)=>s+a.amount,0))
+ const start=input.interventionHour??0
+ // A late intervention cannot change prior frames or restore before it is deployed.
+ let restore:number=scenario.duration
  for(let hour=0;hour<=horizon;hour++){
+  if(hour===start){
+   for(const a of selected.filter(a=>a.kind==='backup'))remaining.set(a.target,(remaining.get(a.target)??0)+a.amount)
+   const acceleration=selected.filter(a=>a.kind==='repair').reduce((s,a)=>s+a.amount,0)
+   restore=Math.min(scenario.duration,Math.max(1,start,scenario.duration-acceleration))
+  }
+  const active=hour>=start?selected:[]
   // Monotone fixed-point: begin optimistically, remove unavailable nodes until stable.
   // A node with remaining backup can stay on despite dependencies. Each node is removed at most once.
   const available=new Set(model.map(a=>a.id))
@@ -53,14 +62,14 @@ export function simulate(raw:Input,model:Asset[]=assets):Result{
   for(let pass=0;pass<model.length;pass++){
    let changed=false
    for(const a of model){
-    const independent=selected.some(x=>x.target===a.id&&x.kind==='alternate')
+    const independent=active.some(x=>x.target===a.id&&x.kind==='alternate')
     const supplied=a.dependencies.every(group=>group.some(id=>available.has(id)))
     if(available.has(a.id)&&!independent&&!supplied&&(remaining.get(a.id)??0)<=0){available.delete(a.id);changed=true}
    }
    if(!changed)break
   }
   const nodes:NodeState[]=model.map(a=>{
-   const supplied=a.dependencies.every(group=>group.some(id=>available.has(id)))||selected.some(x=>x.target===a.id&&x.kind==='alternate')
+   const supplied=a.dependencies.every(group=>group.some(id=>available.has(id)))||active.some(x=>x.target===a.id&&x.kind==='alternate')
    const status:Status=!available.has(a.id)?'failed':!supplied?'degraded':previous.get(a.id)==='failed'?'recovering':'operational'
    if(previous.has(a.id)&&previous.get(a.id)!==status)events.push({hour,id:a.id,name:a.name,status,reason:status==='failed'?(a.id==='grid'?'Grid outage':'Dependency unavailable; backup exhausted'):status==='degraded'?'Running on backup':status==='recovering'?'Supply restored; service recovering':'Normal supply available'})
    previous.set(a.id,status)
