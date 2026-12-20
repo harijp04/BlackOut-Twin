@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: BlackoutTwin deterministic synthetic infrastructure simulator
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: http://localhost:5173
+Resources:
+  SimulationApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+  SimulationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: lambda.handler
+      Runtime: nodejs22.x
+      MemorySize: 128
+      Timeout: 10
+      Events:
+        Health:
+          Type: HttpApi
+          Properties: {ApiId: !Ref SimulationApi, Path: /health, Method: GET}
+        Simulate:
+          Type: HttpApi
+          Properties: {ApiId: !Ref SimulationApi, Path: /simulate, Method: POST}
+        Optimize:
+          Type: HttpApi
+          Properties: {ApiId: !Ref SimulationApi, Path: /optimize, Method: POST}
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints: [src/lambda.ts]
+        Target: es2022
+        Minify: true
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${SimulationApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
