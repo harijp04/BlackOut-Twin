@@ -83,7 +83,7 @@ Connect real authorized telemetry, calibrate dependency and outage models with e
 ## Verified test results (December 20, 2026)
 - 12 automated tests passed; TypeScript check and Vite production build passed.
 - Real Chromium browser smoke test passed for all six sections, scenario switching, playback, asset selection, applying optimization and report download. No uncaught runtime errors.
-- AWS SAM CLI template lint and build succeeded. All three endpoints returned status 200 when invoking the generated Lambda bundle with Node.js. SAM container invocation could not run without Docker/Finch; no live AWS deployment was verified.
+- AWS SAM CLI 1.175.0 validated and built the template. The official Node.js 22 Lambda runtime container returned 200 for all three routes on Omarchy using rootless Podman. Run `bash scripts/demo-sam-local.sh` to reproduce it. No live AWS deployment was performed.
 - Default storm with six resource units: baseline 204,700 person-hours, optimized 91,900 person-hours; 112,800 avoided (approximately 55.1%), modeled recovery 18h to 10h.
 
 ### Actual application screenshots

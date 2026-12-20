@@ -8,7 +8,7 @@
 
 **Differentiation:** Unlike a simple outage map, it connects infrastructure dependency propagation, time-limited backup, unique population exposure and an explainable optimization objective. Claims are limited to the model, not real-world prediction.
 
-**AWS:** Lambda-compatible handler and API Gateway HTTP API SAM template implemented. AWS SAM CLI validation and build succeeded; the built Lambda bundle was invoked with Node.js and all three endpoints returned status 200. SAM local emulation requires Docker, unavailable in the current workspace. Only claim live AWS deployment or SAM local emulation after actually demonstrating it. See AWS.md.
+**AWS:** AWS SAM CLI validated and built the Lambda and API Gateway template. AWS SAM invoked the official Node.js 22 runtime container on Omarchy via rootless Podman; health, simulate, and optimize each returned 200. Run `bash scripts/demo-sam-local.sh` to reproduce it. No AWS cloud resources were deployed. See [AWS setup](AWS.md).
 
 **Repository:** https://github.com/harijp04/BlackOut-Twin
 **Live demo:** https://blackouttwin-demo.merebluff256.chatgpt.site/ (public fallback deployment; not Vercel).
@@ -20,7 +20,7 @@
 - 0:25–0:55 — Show the dashboard, initial state, play the simulation and inspect how the water pump fails after backup expires.
 - 0:55–1:30 — Apply the optimized recovery plan with the fixed budget. Show actual baseline and intervention impact, person-hours, recovery and resources.
 - 1:30–2:00 — Show scenario selection, group-level population deduplication and the report.
-- 2:00–2:35 — Demonstrate the real AWS workflow: show SAM build and a successful SAM local API call or a deployed API call with the app's AWS Cloud Mode. If you cannot demonstrate real AWS usage, do not claim completion.
+- 2:00–2:35 — Run the AWS SAM local demo and show the three successful container invocations. Label this local AWS SAM emulation, not live AWS.
 - 2:35–2:45 — Explain model limitations and the benefit of transparent planning.
 
 ## Manual checklist
