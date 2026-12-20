@@ -16,6 +16,7 @@ Independent infrastructure dashboards can miss cross-service dependencies. Black
 - Six emergency interventions, configurable resource budget and exhaustive optimizer over at most 64 subsets.
 - Backup duration sensitivity analysis and downloadable JSON incident report.
 - Shared TypeScript engine for browser and Lambda, with explicit execution source.
+- Failure countdown, timed intervention, disaster time machine and leave-one-out recovery explanations. See [v1.1 foresight features](docs/FORESIGHT.md).
 
 ## Architecture
 
@@ -61,7 +62,7 @@ The repository includes a deployable SAM template, bounded JSON validation, thro
 
 Vercel Hobby: import the GitHub repository, choose Vite, build command `npm run build`, output `dist`. Set optional `VITE_AWS_API_URL` to the deployed API base; otherwise leave it empty. Enable the public preview of production and confirm HTTPS. The included Vercel config sets build options.
 
-**Public demo:** https://blackouttwin-demo.merebluff256.chatgpt.site/ (ChatGPT Sites fallback, Local Demo Mode; independently opened and optimizer verified). This repository contains the project source. Vercel and live AWS deployments have not been verified.
+**Public demo:** https://black-out-twin.vercel.app/ — Vercel production, verified v1.1. Runs the shared model in the visitor's browser without a running laptop or AWS credentials. AWS SAM is demonstrated locally; no live AWS cloud backend is deployed.
 
 ## Tests
 
@@ -81,9 +82,9 @@ Created for the Winter Hacks event using a project brief supplied by Hariramakri
 Connect real authorized telemetry, calibrate dependency and outage models with emergency managers, incorporate finite shelter capacities and repair scheduling, and validate against historical outage records.
 
 ## Verified test results (December 20, 2026)
-- 12 automated tests passed; TypeScript check and Vite production build passed.
-- Real Chromium browser smoke test passed for all six sections, scenario switching, playback, asset selection, applying optimization and report download. No uncaught runtime errors.
-- AWS SAM CLI 1.175.0 validated and built the template. The official Node.js 22 Lambda runtime container returned 200 for all three routes on Omarchy using rootless Podman. Run `bash scripts/demo-sam-local.sh` to reproduce it. No live AWS deployment was performed.
+- 19 automated tests passed; TypeScript check and Vite production build passed.
+- Real Chromium browser smoke test passed for all seven sections, including the disaster time machine, scenario switching, playback, asset selection, applying optimization and report download. No uncaught runtime errors.
+- AWS SAM CLI 1.175.0 validated and built the template. Participant-provided terminal output from Omarchy confirms that the official Node.js 22 Lambda runtime container returned 200 for all three routes. Run `bash scripts/demo-sam-local.sh` to reproduce it. No live AWS deployment was performed.
 - Default storm with six resource units: baseline 204,700 person-hours, optimized 91,900 person-hours; 112,800 avoided (approximately 55.1%), modeled recovery 18h to 10h.
 
 ### Actual application screenshots

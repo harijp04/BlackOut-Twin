@@ -47,5 +47,5 @@ Bounded payloads (4 KB), allowlisted scenario and intervention IDs, integer budg
 - AWS SAM CLI 1.175.0 installed; `sam validate --lint` passed.
 - `sam build` succeeded and produced `.aws-sam/build/SimulationFunction/lambda.js`.
 - The actual SAM-built Lambda JavaScript bundle was executed directly using Node.js; health, simulation and optimizer each returned HTTP-style status 200.
-- On Omarchy, AWS SAM CLI 1.175.0 with rootless Podman invoked the official Node.js 22 Lambda runtime container. Health, simulation, and optimization returned 200; simulation reported 204,700 and optimization 91,900 modeled person-hours.
-- No AWS account credentials were available, so no resources were provisioned and there is no AWS cloud endpoint yet.
+- Participant-provided terminal output confirms AWS SAM CLI 1.175.0 on Omarchy invoked the official Node.js 22 Lambda runtime container. Health, simulation, and optimization returned 200; simulation reported 204,700 and optimization 91,900 modeled person-hours.
+- No AWS cloud project resources were provisioned; there is no AWS cloud endpoint. Cloud account access was unavailable for Lambda, so the local SAM pathway was used instead.
